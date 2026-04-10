@@ -1,0 +1,123 @@
+stages:
+  - build
+  - lint
+  - validate
+  - audit
+
+variables:
+  NEXT_TELEMETRY_DISABLED: "1"
+  # DATABASE_URL задаётся как защищённая переменная в GitLab → Settings → CI/CD → Variables
+
+default:
+  image: node:20-alpine
+  interruptible: true
+  tags:
+    - Test
+  cache:
+    key: "node-modules-${CI_COMMIT_REF_SLUG}"
+    paths:
+      - node_modules/
+
+# ─── BUILD ────────────────────────────────────────────────────────────────────
+
+build:app:
+  stage: build
+  cache:
+    key: "node-modules-${CI_COMMIT_REF_SLUG}"
+    paths:
+      - node_modules/
+    policy: pull-push
+  script:
+    - npm ci --prefer-offline
+    - npx prisma generate
+    - npm run build
+    - echo "=== Build complete. Dist size ==="
+    - du -sh .next/
+  artifacts:
+    name: "build-${CI_COMMIT_SHORT_SHA}"
+    paths:
+      - .next/
+    expire_in: 1 week
+  environment:
+    name: production
+    url: http://$DEPLOY_HOST
+
+# ─── LINT ─────────────────────────────────────────────────────────────────────
+
+lint:typescript:
+  stage: lint
+  cache:
+    key: "node-modules-${CI_COMMIT_REF_SLUG}"
+    paths:
+      - node_modules/
+    policy: pull
+  script:
+    - npm ci --prefer-offline
+    - npx prisma generate
+    - npx tsc --noEmit > tsc-report.txt 2>&1; TSC_EXIT=$?; cat tsc-report.txt; exit $TSC_EXIT
+  artifacts:
+    name: "tsc-report-${CI_COMMIT_SHORT_SHA}"
+    paths:
+      - tsc-report.txt
+    expire_in: 1 week
+    when: always
+
+lint:prettier:
+  stage: lint
+  cache:
+    key: "node-modules-${CI_COMMIT_REF_SLUG}"
+    paths:
+      - node_modules/
+    policy: pull
+  script:
+    - npm ci --prefer-offline
+    - npx prettier --check "**/*.{ts,tsx}" --ignore-path .gitignore > prettier-report.txt 2>&1;
+      PRETTIER_EXIT=$?; cat prettier-report.txt; exit $PRETTIER_EXIT
+  artifacts:
+    name: "prettier-report-${CI_COMMIT_SHORT_SHA}"
+    paths:
+      - prettier-report.txt
+    expire_in: 1 week
+    when: always
+  allow_failure: true
+
+# ─── VALIDATE ─────────────────────────────────────────────────────────────────
+
+validate:prisma-schema:
+  stage: validate
+  variables:
+    DATABASE_URL: "postgres://neondb_owner:npg_qBzW1eEL5Fsh@ep-raspy-union-a2unkxfu-pooler.eu-central-1.aws.neon.tech/neondb?sslmode=require"
+  cache:
+    key: "node-modules-${CI_COMMIT_REF_SLUG}"
+    paths:
+      - node_modules/
+    policy: pull
+  script:
+    - npm ci --prefer-offline
+    - echo "=== Validating Prisma schema ==="
+    - npx prisma validate
+    - echo "=== Schema is valid ==="
+    - npx prisma format --check
+
+# ─── AUDIT ────────────────────────────────────────────────────────────────────
+
+audit:dependencies:
+  stage: audit
+  cache:
+    key: "node-modules-${CI_COMMIT_REF_SLUG}"
+    paths:
+      - node_modules/
+    policy: pull
+  script:
+    - npm ci --prefer-offline
+    - echo "=== Running security audit ==="
+    - npm audit --audit-level=high --json > audit-report.json 2>&1 || true
+    - npm audit --audit-level=high || true
+    - echo "=== Audit report saved to audit-report.json ==="
+  artifacts:
+    name: "audit-report-${CI_COMMIT_SHORT_SHA}"
+    paths:
+      - audit-report.json
+    expire_in: 1 week
+    when: always
+  allow_failure: true

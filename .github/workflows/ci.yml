@@ -1,0 +1,148 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: ['**']
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  build:
+    name: Build Application
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.DEPLOY_HOST }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - run: npx prisma generate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - run: npm run build
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - run: du -sh .next/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: build-${{ github.sha }}
+          path: .next/
+          exclude: |
+            .next/cache/**
+          retention-days: 7
+
+  lint-typescript:
+    name: Lint - TypeScript
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - run: npx prisma generate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - run: |
+          set -o pipefail
+          npx tsc --noEmit 2>&1 | tee tsc-report.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tsc-report-${{ github.sha }}
+          path: tsc-report.txt
+          retention-days: 7
+
+  lint-prettier:
+    name: Lint - Prettier
+    runs-on: ubuntu-latest
+    needs: build
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - run: |
+          set -o pipefail
+          npx prettier --check "**/*.{ts,tsx}" --ignore-path .gitignore 2>&1 | tee prettier-report.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prettier-report-${{ github.sha }}
+          path: prettier-report.txt
+          retention-days: 7
+
+  validate-prisma:
+    name: Validate - Prisma Schema
+    runs-on: ubuntu-latest
+    needs: [lint-typescript, lint-prettier]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - run: npx prisma validate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+      - run: npx prisma format --check
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+  audit-dependencies:
+    name: Audit - Dependencies
+    runs-on: ubuntu-latest
+    needs: validate-prisma
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - run: npm audit --audit-level=high --json > audit-report.json 2>&1 || true
+
+      - run: npm audit --audit-level=high || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit-report-${{ github.sha }}
+          path: audit-report.json
+          retention-days: 7
