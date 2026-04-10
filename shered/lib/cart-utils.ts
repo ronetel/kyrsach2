@@ -7,8 +7,8 @@ export const calculateNewTotal = (
 ): number => {
   return items.reduce((total, item) => {
     if (item.id === updatedItemId) {
-      return total + (item.price * newQuantity);
+      return total + item.price * newQuantity;
     }
-    return total + (item.price * item.quantity); 
+    return total + item.price * item.quantity;
   }, 0);
 };

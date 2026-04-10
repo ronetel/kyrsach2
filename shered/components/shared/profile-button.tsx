@@ -10,7 +10,10 @@ interface Props {
   className?: string;
 }
 
-export const ProfileButton: React.FC<Props> = ({ className, onClickSignIn }) => {
+export const ProfileButton: React.FC<Props> = ({
+  className,
+  onClickSignIn,
+}) => {
   const { data: session } = useSession();
   const [points, setPoints] = useState<number>(0);
   const [loading, setLoading] = useState(true);
@@ -46,20 +49,14 @@ export const ProfileButton: React.FC<Props> = ({ className, onClickSignIn }) => 
         </div>
       )}
       {!session ? (
-        <Button 
-          onClick={onClickSignIn} 
-          className="flex items-center gap-1 h-9"
-        >
+        <Button onClick={onClickSignIn} className="flex items-center gap-1 h-9">
           <User size={16} />
           <span>Войти</span>
         </Button>
       ) : (
         <Link href="/profile">
-          <Button 
-            variant="secondary" 
-            className="flex items-center gap-1 h-9"
-          >
-            <CircleUser size={16} className='text-main'/>
+          <Button variant="secondary" className="flex items-center gap-1 h-9">
+            <CircleUser size={16} className="text-main" />
             <span>Профиль</span>
           </Button>
         </Link>

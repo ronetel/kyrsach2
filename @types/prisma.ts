@@ -1,8 +1,13 @@
-import { ProductItems, PizzaSizes, Products, ProductCategories } from '@prisma/client';
+import {
+  ProductItems,
+  PizzaSizes,
+  Products,
+  ProductCategories,
+} from '@prisma/client';
 
 export type ProductWithRelations = Products & {
-    ProductItems: (ProductItems & {
-        Size: PizzaSizes | null;
-    })[];
-    Category: ProductCategories;
+  ProductItems: (ProductItems & {
+    Size: PizzaSizes | null;
+  })[];
+  Category: ProductCategories;
 };

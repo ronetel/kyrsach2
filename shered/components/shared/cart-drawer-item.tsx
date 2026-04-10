@@ -30,8 +30,9 @@ export const CartDrawerItem: React.FC<Props> = ({
         {
           'opacity-50 pointer-events-none': disabled,
         },
-        className,
-      )}>
+        className
+      )}
+    >
       <CartItem.Image src={imageUrl} />
 
       <div className="flex-1">

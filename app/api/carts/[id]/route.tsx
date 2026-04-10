@@ -13,7 +13,7 @@ export async function PATCH(req: NextRequest) {
 
     const cartItem = await prisma.cartItems.findUnique({
       where: { id: Number(id) },
-      include: { cart: true }
+      include: { cart: true },
     });
 
     if (!cartItem) {
@@ -25,11 +25,11 @@ export async function PATCH(req: NextRequest) {
 
     await prisma.cartItems.update({
       where: { id: Number(id) },
-      data: { quantity: data.quantity }
+      data: { quantity: data.quantity },
     });
 
     const updatedUserCart = await updateCartTotalAmount(token, userId);
-    
+
     if (!updatedUserCart) {
       return NextResponse.json(
         { error: 'Failed to update cart' },
@@ -38,7 +38,6 @@ export async function PATCH(req: NextRequest) {
     }
 
     return NextResponse.json(updatedUserCart);
-    
   } catch (error) {
     console.error('[CART_PATCH] Server error', error);
     return NextResponse.json(
@@ -55,8 +54,8 @@ export async function DELETE(req: NextRequest) {
     const userId = session?.user.id;
 
     const cartItem = await prisma.cartItems.findFirst({
-      where: { id: Number(id) }, 
-      include: { cart: true }
+      where: { id: Number(id) },
+      include: { cart: true },
     });
 
     if (!cartItem) {
@@ -67,11 +66,10 @@ export async function DELETE(req: NextRequest) {
     }
 
     await prisma.cartItems.delete({ where: { id: Number(id) } });
-    
+
     const updatedUserCart = await updateCartTotalAmount(token, userId);
 
     return NextResponse.json(updatedUserCart);
-    
   } catch (error) {
     console.error('[CART_DELETE] Server error', error);
     return NextResponse.json(

@@ -23,7 +23,9 @@ export const CheckoutAddressForm: React.FC<Props> = ({ className }) => {
           render={({ field, fieldState }) => (
             <>
               <AdressInput onChange={field.onChange} />
-              {fieldState.error?.message && <ErrorText text={fieldState.error.message} />}
+              {fieldState.error?.message && (
+                <ErrorText text={fieldState.error.message} />
+              )}
             </>
           )}
         />

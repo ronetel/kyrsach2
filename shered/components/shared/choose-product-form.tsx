@@ -22,7 +22,6 @@ export const ChooseProductForm: React.FC<Props> = ({
   className,
   loading,
 }) => {
-
   return (
     <div className={cn(className, 'flex flex-1')}>
       <div className="flex items-center justify-center bg-dop-bg flex-1 relative 'min-h-[500px] max-h-[700px]'">
@@ -41,7 +40,7 @@ export const ChooseProductForm: React.FC<Props> = ({
           disabled={loading}
           className="h-[55px] px-10 text-base rounded-[18px] w-full mt-10"
         >
-            Добавить в корзину за {price} ₽
+          Добавить в корзину за {price} ₽
         </Button>
       </div>
     </div>

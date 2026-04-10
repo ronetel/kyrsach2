@@ -28,12 +28,10 @@ export const AuthModal: React.FC<Props> = ({ open, onClose }) => {
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogTitle hidden>
-        Авторизация
-      </DialogTitle>
+      <DialogTitle hidden>Авторизация</DialogTitle>
       <DialogContent className="w-[450px] bg-main p-10">
         {type === 'login' ? (
-          <LoginForm onClose={handleClose} onLoginSuccess={fetchCartItems}/>
+          <LoginForm onClose={handleClose} onLoginSuccess={fetchCartItems} />
         ) : (
           <RegisterForm onClose={handleClose} />
         )}
@@ -49,7 +47,8 @@ export const AuthModal: React.FC<Props> = ({ open, onClose }) => {
               })
             }
             type="button"
-            className="gap-2 h-12 p-2 flex-1">
+            className="gap-2 h-12 p-2 flex-1"
+          >
             <img
               className="w-6 h-6"
               src="https://fonts.gstatic.com/s/i/productlogos/googleg/v6/24px.svg"

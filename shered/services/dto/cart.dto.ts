@@ -1,4 +1,10 @@
-import { Carts, CartItems, Products, ProductItems, PizzaSizes } from '@prisma/client';
+import {
+  Carts,
+  CartItems,
+  Products,
+  ProductItems,
+  PizzaSizes,
+} from '@prisma/client';
 
 export type CartItemDTO = CartItems & {
   productItem: ProductItems & {

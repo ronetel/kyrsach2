@@ -10,7 +10,9 @@ export default async function ProfilePage() {
     return redirect('/not-auth');
   }
 
-  const user = await prisma.users.findFirst({ where: { ID_User: Number(session?.id) } });
+  const user = await prisma.users.findFirst({
+    where: { ID_User: Number(session?.id) },
+  });
 
   if (!user) {
     return redirect('/not-auth');

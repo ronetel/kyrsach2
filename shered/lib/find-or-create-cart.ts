@@ -1,4 +1,4 @@
-import { prisma } from "@/prisma/prisma-client";
+import { prisma } from '@/prisma/prisma-client';
 
 export const findOrCreateCart = async (token?: string, userId?: number) => {
   if (!token && !userId) {
@@ -7,10 +7,7 @@ export const findOrCreateCart = async (token?: string, userId?: number) => {
 
   let userCart = await prisma.carts.findFirst({
     where: {
-      OR: [
-        ...(token ? [{ token }] : []),
-        ...(userId ? [{ userId }] : []),
-      ],
+      OR: [...(token ? [{ token }] : []), ...(userId ? [{ userId }] : [])],
     },
   });
 

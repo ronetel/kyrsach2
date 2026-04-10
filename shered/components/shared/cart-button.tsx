@@ -12,15 +12,15 @@ interface Props {
 }
 
 export const CartButton: React.FC<Props> = ({ className }) => {
-  const totalAmount = useCartStore(state => state.totalAmount);
-  const items = useCartStore(state => state.items);
-  const loading = useCartStore(state => state.loading);
+  const totalAmount = useCartStore((state) => state.totalAmount);
+  const items = useCartStore((state) => state.items);
+  const loading = useCartStore((state) => state.loading);
 
   return (
     <CartDrawer>
       <Button
-        variant='red'
-        size='lg'
+        variant="red"
+        size="lg"
         loading={loading}
         className={cn('group relative ', { 'w-[105px]': loading }, className)}
       >
